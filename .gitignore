@@ -1,0 +1,25 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Run output and secrets
+output/
+.env
+.env.*
+!.env.example
+
+# Tool caches
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Personal target lists (examples/ holds a public sample)
+targets/

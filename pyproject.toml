@@ -1,0 +1,25 @@
+[project]
+name = "leadagent"
+version = "0.1.0"
+description = "Finds and scores B2B sales leads for a given startup, with sources, verification and cost tracking."
+readme = "README.md"
+authors = [
+    { name = "Alex Muller" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.13.0",
+    "pydantic>=2.14.4",
+]
+
+[project.scripts]
+leadagent = "leadagent.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
