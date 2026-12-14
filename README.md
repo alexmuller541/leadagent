@@ -79,6 +79,8 @@ A batch from a CSV (columns `name, website, description, city, prio`; a German t
 uv run leadagent run --targets examples/targets.csv --prio A --limit 5
 ```
 
+An optional `exclude` column takes customers you already know, separated by `;`, e.g. the names from the startup's logo wall. The model also looks for customers itself, but logos are images and it often misses them. Longer forms of a name are excluded too (`Boehringer Ingelheim` also drops `Boehringer Ingelheim Pharma GmbH`).
+
 Options: `--model` (default `claude-haiku-5-5`), `--max-cost 4.5` budget in USD, `--max-cost-per-startup`, `--leads 3` leads per startup, `--no-verify` to skip the source check, `--effort low|medium|high|xhigh` for the research steps (default `medium`), `--out` for the output folder.
 
 ## Measuring quality

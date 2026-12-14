@@ -90,3 +90,29 @@ def test_match_verification_tolerates_name_variants():
     assert scoring.match_verification("Konrad Zippel", results) is None
     bakery = [v("Schwarz Produktion (Bonback, Halle)")]
     assert scoring.match_verification("Schwarz Produktion (Bonback bakery, Halle)", bakery) is bakery[0]
+
+
+def test_prefilter_excludes_longer_forms_of_known_customers():
+    from leadagent.models import Candidate
+    from leadagent.scoring import prefilter
+
+    def cand(name):
+        return Candidate(company=name, website="", headquarters="", size_estimate="", signal="s",
+                         signal_date="2026-11", source_url="https://example.com/" + name, why_fit="")
+
+    kept, rejected = prefilter(
+        [cand("Boehringer Ingelheim Pharma GmbH & Co. KG"), cand("OBI Group Holding"),
+         cand("Mobile Solutions GmbH"), cand("Würth Elektronik")],
+        exclude=["Boehringer Ingelheim", "OBI"],
+    )
+    assert [c.company for c in kept] == ["Mobile Solutions GmbH", "Würth Elektronik"]
+    assert all(reason == "known customer, partner or excluded" for _, reason in rejected)
+
+
+def test_load_targets_reads_exclude_column(tmp_path):
+    from leadagent.inputs import load_targets
+
+    p = tmp_path / "t.csv"
+    p.write_text('name,website,exclude\nrevel8,https://www.revel8.ai,"OBI; Allianz | Stihl"\n', encoding="utf-8")
+    [t] = load_targets(p)
+    assert t.exclude == ["OBI", "Allianz", "Stihl"]

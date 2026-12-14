@@ -18,6 +18,10 @@ class TargetStartup(BaseModel):
     description: str = ""
     city: str | None = None
     notes: str = ""
+    exclude: list[str] = Field(
+        default_factory=list,
+        description="Companies you already know are customers or partners, e.g. from the logo wall.",
+    )
 
 
 class ICP(BaseModel):
