@@ -57,7 +57,7 @@ class Pipeline:
 
     # Step 2
     def discover(self, t: TargetStartup, icp: ICP) -> list[Candidate]:
-        exclude = [t.name, *icp.known_customers]
+        exclude = [t.name, *t.exclude, *icp.known_customers]
         notes = self.llm.research(
             step="2_discover",
             system=prompts.SYSTEM,
@@ -122,7 +122,7 @@ class Pipeline:
 
         log.info("[%s] 2/4 searching for candidates", t.name)
         raw = self.discover(t, icp)
-        kept, dropped = scoring.prefilter(raw, exclude=[t.name, *icp.known_customers])
+        kept, dropped = scoring.prefilter(raw, exclude=[t.name, *t.exclude, *icp.known_customers])
         log.info("[%s] %d candidates, %d dropped before scoring", t.name, len(kept), len(dropped))
 
         rejected = [

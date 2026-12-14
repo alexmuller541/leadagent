@@ -7,6 +7,7 @@ export of the outreach tracker (Startup, Was sie machen, Stadt, Prio).
 from __future__ import annotations
 
 import csv
+import re
 from pathlib import Path
 
 from .models import TargetStartup
@@ -18,6 +19,8 @@ COLUMNS = {
     "city": ["city", "stadt"],
     "prio": ["prio", "priority"],
     "notes": ["notes", "notizen", "aufhänger / stelle"],
+    # Known customers to skip, separated by ";" or "|".
+    "exclude": ["exclude", "customers", "kunden", "ausschließen"],
 }
 
 
@@ -50,6 +53,7 @@ def load_targets(path: Path, prio: set[str] | None = None, limit: int | None = N
                 description=_pick(row, "description"),
                 city=_pick(row, "city") or None,
                 notes=_pick(row, "notes"),
+                exclude=[x.strip() for x in re.split(r"[;|]", _pick(row, "exclude")) if x.strip()],
             )
         )
         if limit and len(targets) >= limit:

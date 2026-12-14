@@ -42,6 +42,14 @@ def total_score(s: LeadScores, weights: dict[str, float]) -> float:
     return round(raw / 5 * 100, 1)
 
 
+def is_excluded(name: str, excluded: set[str]) -> bool:
+    """name and excluded are already normalized. Also catches longer forms,
+    e.g. 'boehringer ingelheim pharma' when 'boehringer ingelheim' is excluded.
+    Whole words only, so 'obi' does not hit 'mobile'."""
+    padded = f" {name} "
+    return any(e and f" {e} " in padded for e in excluded)
+
+
 def prefilter(
     candidates: list[Candidate], exclude: list[str]
 ) -> tuple[list[Candidate], list[tuple[Candidate, str]]]:
@@ -60,7 +68,7 @@ def prefilter(
         domain = domain_of(c.website)
         if not name:
             rejected.append((c, "no company name"))
-        elif name in excluded:
+        elif is_excluded(name, excluded):
             rejected.append((c, "known customer, partner or excluded"))
         elif name in seen_names or (domain and domain in seen_domains):
             rejected.append((c, "duplicate"))
